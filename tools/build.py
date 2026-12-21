@@ -130,7 +130,7 @@ def item_page(p, items):
       <div class="meta"><span>{e(cl)}</span><span>{e(cat)}</span>{dims}<span>Seattle, WA</span></div>
       <p class="desc">{e(p['desc'])}</p>
       {('<p class="fb sold">🏷️ Sold</p><p class="note">This piece has been sold. <a href="../../#shop">See what is available now</a>.</p>' if p.get("sold") else '<a class="fb" href="' + e(p['url']) + '" target="_blank" rel="noopener">🛒 Grab on Facebook</a>')}
-      <p class="note"{' hidden' if p.get("sold") else ''}>Opens this listing on Facebook Marketplace, where you can see our seller rating, ask questions and arrange pickup or delivery in the Seattle area.</p>
+      <p class="note"{' hidden' if p.get("sold") else ''}>Opens this listing on Facebook Marketplace, where you can see our seller rating, ask questions and arrange pickup in Lynnwood, WA or delivery across the Seattle area.</p>
     </div>
   </article>
   <section class="more"><h2>More furniture for sale in Seattle</h2><div class="mini">{mini}</div></section>
