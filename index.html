@@ -69,7 +69,7 @@
     {"@type": "Question", "name": "Which areas do you serve?",
      "acceptedAnswer": {"@type": "Answer", "text": "We sell locally in Seattle and nearby cities, including Bellevue, Kirkland, Redmond, Shoreline, Lynnwood, Bothell, Renton, Burien, Issaquah, Everett and Tacoma."}},
     {"@type": "Question", "name": "How do I buy a piece?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Tap the Message button on any item. It opens Facebook Marketplace or Messenger so you can ask questions and arrange pickup."}},
+     "acceptedAnswer": {"@type": "Answer", "text": "Tap Grab on Facebook on any item. It opens the listing on Facebook Marketplace, where you can see our seller rating, ask questions and arrange pickup."}},
     {"@type": "Question", "name": "Do you deliver?",
      "acceptedAnswer": {"@type": "Answer", "text": "Local pickup is the default. Ask about delivery when you message us and we will let you know what is possible for your address."}}
   ]
@@ -125,9 +125,17 @@
   @media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
   .card .ph{position:relative;aspect-ratio:1/1;background:#1f1f1f;overflow:hidden;cursor:zoom-in}
-  .card .ph img{width:100%;height:100%;object-fit:cover}
+  .card .ph .track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .card .ph .track::-webkit-scrollbar{display:none}
+  .card .ph .track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+  .card .dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+  .card .dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}
+  .card .dots span.on{background:#fff}
+  .card .arr{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:none}
+  .card .arr.l{left:6px}.card .arr.r{right:6px}
+  @media (hover:hover) and (pointer:fine){.card .ph:hover .arr{display:block}}
   .card .ph .noimg{display:flex;align-items:center;justify-content:center;height:100%;font-size:42px}
-  .card .count{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);font-size:11px;padding:2px 8px;border-radius:99px}
+  .card .count{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.65);font-size:11px;padding:2px 8px;border-radius:99px}
   .card .badge{position:absolute;left:8px;top:8px;background:var(--sold);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
   .card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
   .card .brand{color:var(--gold);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
@@ -137,8 +145,10 @@
   .card .more{background:none;border:0;color:var(--gold);font-size:12px;text-align:left;cursor:pointer;padding:0}
   .card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
   .card .price{color:var(--gold);font-weight:700;font-size:19px}
-  .card .msg{background:var(--gold);color:#111;border:0;border-radius:99px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
-  .card .msg[disabled]{background:#333;color:#888;cursor:default}
+  .card .fb{width:100%;margin-top:8px;background:linear-gradient(135deg,#1877F2,#0d47a1);color:#fff;border:0;border-radius:99px;padding:10px 8px;font-weight:700;font-size:12.5px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px rgba(24,119,242,.35);transition:transform .15s}
+  .card .fb:hover{transform:translateY(-1px)}
+  .card .fb:active{transform:scale(.97)}
+  .card .fb[disabled]{background:#3a3a3a;box-shadow:none;opacity:.65;cursor:not-allowed}
   .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px}
 
   /* tiles */
@@ -199,6 +209,7 @@
         <li>Every piece hand-checked</li>
         <li>Real photos of the actual item</li>
         <li>Local to Seattle &amp; the Eastside</li>
+        <li>Rated seller on Facebook Marketplace</li>
       </ul>
     </div>
   </section>
@@ -206,7 +217,7 @@
   <section id="shop">
     <div class="wrap">
       <h2>Available furniture</h2>
-      <p class="sub">New pieces are added often. Tap a photo to see it bigger, and tap <b>Message</b> to ask about the item or set up pickup.</p>
+      <p class="sub">New pieces are added often. Tap a photo to see it bigger, and tap <b>Grab on Facebook</b> to see the listing on Facebook Marketplace and message the seller.</p>
       <div id="filters" class="filters" role="toolbar" aria-label="Filter by category"></div>
       <div id="products" class="grid" aria-live="polite">
         <div class="empty">Loading furniture…</div>
@@ -235,7 +246,7 @@
       <p class="sub">Simple, local and no surprises.</p>
       <div class="steps">
         <div class="tile"><h3>Pick a piece</h3><p>Browse what is available now. Photos show the actual item, and the description notes its condition.</p></div>
-        <div class="tile"><h3>Send a message</h3><p>Tap Message to reach us on Facebook Marketplace or Messenger. Ask anything: size, condition, more photos.</p></div>
+        <div class="tile"><h3>Message us on Facebook</h3><p>Tap Grab on Facebook to open the listing on Facebook Marketplace, check our seller rating and message us. Ask anything: size, condition, more photos.</p></div>
         <div class="tile"><h3>Pick it up</h3><p>We agree on a pickup time in the Seattle area. Ask about delivery for larger pieces.</p></div>
       </div>
     </div>
@@ -257,7 +268,7 @@
       <h2>Questions</h2>
       <details><summary>What condition is your furniture in?</summary><p>Every piece is vintage or gently used and hand-checked. We only list furniture in like-new or excellent condition, and the description notes any small signs of wear.</p></details>
       <details><summary>Which areas do you serve?</summary><p>We sell locally in Seattle and nearby cities, including Bellevue, Kirkland, Redmond, Shoreline, Lynnwood, Bothell, Renton, Burien, Issaquah, Everett and Tacoma.</p></details>
-      <details><summary>How do I buy a piece?</summary><p>Tap the Message button on any item. It opens Facebook Marketplace or Messenger so you can ask questions and arrange pickup.</p></details>
+      <details><summary>How do I buy a piece?</summary><p>Tap Grab on Facebook on any item. It opens the listing on Facebook Marketplace, where you can see our seller rating, ask questions and arrange pickup.</p></details>
       <details><summary>Do you deliver?</summary><p>Local pickup is the default. Ask about delivery when you message us and we will let you know what is possible for your address.</p></details>
     </div>
   </section>
@@ -357,21 +368,38 @@
       el.className = 'card';
       el.innerHTML =
         '<div class="ph">' +
-          (imgs.length ? '<img src="' + esc(imgs[0]) + '" alt="' + alt + '" loading="lazy" decoding="async">' : '<div class="noimg" aria-hidden="true">🪑</div>') +
-          (imgs.length > 1 ? '<span class="count">1/' + imgs.length + '</span>' : '') +
+          (imgs.length ? '<div class="track">' + imgs.map((s, i) => '<img src="' + esc(s) + '" alt="' + alt + (i ? ' – photo ' + (i + 1) : '') + '" loading="lazy" decoding="async" draggable="false">').join('') + '</div>' : '<div class="noimg" aria-hidden="true">🪑</div>') +
+          (imgs.length > 1 ? '<span class="count">1/' + imgs.length + '</span>' +
+            '<div class="dots">' + imgs.map((_, i) => '<span' + (i ? '' : ' class="on"') + '></span>').join('') + '</div>' +
+            '<button class="arr l" type="button" aria-label="Previous photo">&lsaquo;</button><button class="arr r" type="button" aria-label="Next photo">&rsaquo;</button>' : '') +
           (p.sold ? '<span class="badge">Sold</span>' : '') +
         '</div>' +
         '<div class="body">' +
           (brand ? '<div class="brand">' + esc(brand) + '</div>' : '') +
           '<h3>' + esc(p.name) + '</h3>' +
           (desc ? '<p class="desc">' + esc(desc) + '</p>' + (desc.length > 120 ? '<button class="more" type="button">More ▾</button>' : '') : '') +
-          '<div class="row"><span class="price">$' + esc(String(p.price ?? '')) + '</span>' +
-          '<button class="msg" type="button"' + (p.sold ? ' disabled>Sold' : '>Message') + '</button></div>' +
+          '<div class="row"><span class="price">$' + esc(String(p.price ?? '')) + '</span></div>' +
+          '<button class="fb" type="button"' + (p.sold ? ' disabled>🏷️ Sold' : '>🛒 Grab on Facebook') + '</button>' +
         '</div>';
-      if (imgs.length) el.querySelector('.ph').onclick = () => lbOpen(imgs, 0);
+      if (imgs.length) {
+        const track = el.querySelector('.track');
+        const cur = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+        track.onclick = () => lbOpen(imgs, cur());
+        if (imgs.length > 1) {
+          const dots = el.querySelectorAll('.dots span'), cnt = el.querySelector('.count');
+          track.addEventListener('scroll', () => {
+            const i = Math.min(imgs.length - 1, Math.max(0, cur()));
+            dots.forEach((d, k) => d.classList.toggle('on', k === i));
+            cnt.textContent = (i + 1) + '/' + imgs.length;
+          }, { passive: true });
+          const go = d => { const i = (cur() + d + imgs.length) % imgs.length; track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); };
+          el.querySelector('.arr.l').onclick = e => { e.stopPropagation(); go(-1); };
+          el.querySelector('.arr.r').onclick = e => { e.stopPropagation(); go(1); };
+        }
+      }
       const more = el.querySelector('.more');
       if (more) more.onclick = () => { const d = el.querySelector('.desc'); const o = d.classList.toggle('open'); more.textContent = o ? 'Less ▴' : 'More ▾'; };
-      if (!p.sold) el.querySelector('.msg').onclick = () => message(p);
+      if (!p.sold) el.querySelector('.fb').onclick = () => message(p);
       box.appendChild(el);
     });
   }
