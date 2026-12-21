@@ -399,12 +399,15 @@
   const norm = u => (u || '').replace(/[?#].*$/, '').replace(/\/+$/, '');
   products = byPrice(staticList);
   render(); updateSchema();
-  onSnapshot(query(collection(db,'products'), orderBy('createdAt','desc')), snap => {
+  /* Database pieces marked sold on this site only (data/sold-db.json, by database id) */
+  const soldHereP = fetch('data/sold-db.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(l => new Set(l.map(x => x.id))).catch(() => new Set());
+  onSnapshot(query(collection(db,'products'), orderBy('createdAt','desc')), snap => soldHereP.then(soldHere => {
     const fbUrls = new Set(staticList.map(p => norm(p.marketplaceUrl)));
-    const fromDb = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => !p.marketplaceUrl || !fbUrls.has(norm(p.marketplaceUrl)));
+    const fromDb = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => !p.marketplaceUrl || !fbUrls.has(norm(p.marketplaceUrl)))
+      .map(p => soldHere.has(p.id) ? { ...p, sold: true } : p);
     products = byPrice(staticList.concat(fromDb));
     render(); updateSchema();
-  }, () => { if (!products.length) document.getElementById('products').innerHTML = '<div class="empty">Could not load the furniture list. Please refresh the page.</div>'; });
+  }), () => { if (!products.length) document.getElementById('products').innerHTML = '<div class="empty">Could not load the furniture list. Please refresh the page.</div>'; });
   onSnapshot(doc(db,'shop_settings','main'), snap => {
     if (snap.exists()) {
       const d = snap.data();

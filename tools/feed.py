@@ -20,6 +20,7 @@ BRAND = "Seattle Furniture Hub"
 DB_URL = ("https://firestore.googleapis.com/v1/projects/givy-rewards-7e086/databases/(default)"
           "/documents/products?pageSize=300")
 LISTINGS = os.path.join(ROOT, "data", "listings.json")
+SOLD_DB = os.path.join(ROOT, "data", "sold-db.json")  # database pieces sold, marked on this site only
 MAX_ITEMS = 50
 e = html.escape
 
@@ -80,10 +81,11 @@ def val(v):
 
 def db_entries(static_urls):
     docs = json.load(urllib.request.urlopen(DB_URL, timeout=30)).get("documents", [])
+    sold_here = {x["id"] for x in json.load(open(SOLD_DB))} if os.path.exists(SOLD_DB) else set()
     out = []
     for d in docs:
         f = {k: val(v) for k, v in d.get("fields", {}).items()}
-        if f.get("sold") in (True, "true") or not f.get("name"):
+        if f.get("sold") in (True, "true") or not f.get("name") or d["name"].rsplit("/", 1)[-1] in sold_here:
             continue
         mp = (f.get("marketplaceUrl") or "").strip()
         if mp and norm(mp) in static_urls:
