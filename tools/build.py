@@ -9,6 +9,7 @@ Run from the repo root:  python3 tools/build.py
 - writes item/<slug>/index.html (one SEO page per listing)
 - puts static, crawlable product cards + JSON into index.html
 - rewrites sitemap.xml (pages + images)
+- rewrites feed.xml, the new-arrivals feed for the email service (tools/feed.py)
 """
 import html, json, os, re, datetime
 
@@ -190,6 +191,9 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "\n".join(urls) + "\n</urlset>\n")
     print(f"built {len(items)} listings")
+    # RSS feed for the new-arrivals email (also stamps new listings with an "added" time)
+    import feed
+    feed.main()
 
 if __name__ == "__main__":
     main()

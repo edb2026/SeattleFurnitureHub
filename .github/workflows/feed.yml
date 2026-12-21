@@ -1,0 +1,30 @@
+# Refreshes feed.xml every morning so pieces added in the product database
+# (shop-admin.html) reach the new-arrivals email too. Commits only when the feed changed.
+name: Refresh new-arrivals feed
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 6 AM Seattle time in winter, 7 AM in summer
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: feed
+  cancel-in-progress: false
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/feed.py
+      - name: Commit the feed if it changed
+        run: |
+          git add feed.xml data/listings.json
+          if git diff --cached --quiet; then echo "No new pieces"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh new-arrivals feed"
+          git pull --rebase
+          git push
