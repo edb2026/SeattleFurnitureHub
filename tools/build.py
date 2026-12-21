@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Build Seattle Furniture Hub listing pages from data/listings.json.
 
+To mark a piece sold: set "sold": true on it in data/listings.json and rebuild.
+Sold pieces stay on the site with a Sold badge; never add listings that were
+already sold on Facebook.
+
 Run from the repo root:  python3 tools/build.py
 - writes item/<slug>/index.html (one SEO page per listing)
 - puts static, crawlable product cards + JSON into index.html
@@ -46,7 +50,7 @@ def product_ld(p, page_url, img_base):
          "description": p["desc"], "sku": "FB-" + p["id"], "category": p.get("kind") or CAT_LABEL.get(p.get("category"), "Furniture"),
          "image": [img_base + ph for ph in p["photos"]], "url": page_url,
          "offers": {"@type": "Offer", "priceCurrency": "USD", "price": str(p["price"]),
-                    "availability": "https://schema.org/InStock", "itemCondition": cu, "url": page_url,
+                    "availability": "https://schema.org/SoldOut" if p.get("sold") else "https://schema.org/InStock", "itemCondition": cu, "url": page_url,
                     "areaServed": {"@type": "City", "name": "Seattle"},
                     "seller": {"@type": "Organization", "@id": SITE + "#store", "name": BRAND}}}
     if p.get("brand"):
@@ -66,6 +70,7 @@ h1{font-family:Georgia,serif;font-size:clamp(26px,4vw,38px);color:#fff;line-heig
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.meta span{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px}
 .desc{color:var(--text);margin:14px 0;white-space:pre-line}
 .fb{display:block;text-align:center;background:linear-gradient(135deg,#1877F2,#0d47a1);color:#fff;font-weight:700;text-decoration:none;border-radius:99px;padding:14px;margin:18px 0;box-shadow:0 4px 12px rgba(24,119,242,.35)}
+.fb.sold{background:#3a3a3a;box-shadow:none;color:#ccc}
 .note{color:var(--muted);font-size:14px}.more{padding:30px 0;border-top:1px solid var(--line)}.more h2{font-family:Georgia,serif;color:#fff;margin-bottom:12px;font-size:22px}
 .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:760px){.mini{grid-template-columns:repeat(4,1fr)}}
 .mini a{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:#fff;font-size:14px}.mini img{aspect-ratio:1/1;object-fit:cover;width:100%}.mini div{padding:8px 10px}.mini b{color:var(--gold)}
@@ -124,8 +129,8 @@ def item_page(p, items):
       <div><span class="price">{money(p['price'])}</span>{was}</div>
       <div class="meta"><span>{e(cl)}</span><span>{e(cat)}</span>{dims}<span>Seattle, WA</span></div>
       <p class="desc">{e(p['desc'])}</p>
-      <a class="fb" href="{e(p['url'])}" target="_blank" rel="noopener">🛒 Grab on Facebook</a>
-      <p class="note">Opens this listing on Facebook Marketplace, where you can see our seller rating, ask questions and arrange pickup or delivery in the Seattle area.</p>
+      {('<p class="fb sold">🏷️ Sold</p><p class="note">This piece has been sold. <a href="../../#shop">See what is available now</a>.</p>' if p.get("sold") else '<a class="fb" href="' + e(p['url']) + '" target="_blank" rel="noopener">🛒 Grab on Facebook</a>')}
+      <p class="note"{' hidden' if p.get("sold") else ''}>Opens this listing on Facebook Marketplace, where you can see our seller rating, ask questions and arrange pickup or delivery in the Seattle area.</p>
     </div>
   </article>
   <section class="more"><h2>More furniture for sale in Seattle</h2><div class="mini">{mini}</div></section>
@@ -138,10 +143,13 @@ def item_page(p, items):
 def card(p):
     cl, _ = cond(p)
     alt = e(p["name"]) + " – used furniture for sale in Seattle"
-    return (f'<article class="card"><div class="ph"><img src="{e(p["photos"][0])}" alt="{alt}" loading="lazy"></div>'
+    badge = '<span class="badge">Sold</span>' if p.get("sold") else ""
+    btn = ('<button class="fb" type="button" disabled>🏷️ Sold</button>' if p.get("sold")
+           else f'<a class="fb" href="{e(p["url"])}" target="_blank" rel="noopener">🛒 Grab on Facebook</a>')
+    return (f'<article class="card"><div class="ph"><img src="{e(p["photos"][0])}" alt="{alt}" loading="lazy">{badge}</div>'
             f'<div class="body"><h3><a href="item/{e(p["slug"])}/">{e(p["name"])}</a></h3><p class="desc">{e(cl)}. {e(p["desc"])}</p>'
             f'<div class="row"><span class="price">{money(p["price"])}</span></div>'
-            f'<a class="fb" href="{e(p["url"])}" target="_blank" rel="noopener">🛒 Grab on Facebook</a></div></article>')
+            f'{btn}</div></article>')
 
 def main():
     items = load()
@@ -152,9 +160,10 @@ def main():
     ip = os.path.join(ROOT, "index.html"); h = open(ip).read()
     js = [{"id": "fb-" + p["id"], "name": p["name"], "price": p["price"], "category": p.get("category", "furniture"),
            "desc": cond(p)[0] + ". " + p["desc"], "images": p["photos"], "marketplaceUrl": p["url"],
-           "page": "item/" + p["slug"] + "/", "brand": p.get("brand", "")} for p in items]
+           "page": "item/" + p["slug"] + "/", "brand": p.get("brand", ""), "sold": bool(p.get("sold"))} for p in items]
+    items_sorted = sorted(items, key=lambda p: bool(p.get("sold")))
     block = ("<!-- LISTINGS:START (generated by tools/build.py) -->\n"
-             + "\n".join(card(p) for p in items)
+             + "\n".join(card(p) for p in items_sorted)
              + "\n<script id=\"static-listings\" type=\"application/json\">"
              + json.dumps(js, ensure_ascii=False).replace("</", "<\\/") + "</script>\n<!-- LISTINGS:END -->")
     h, n = re.subn(r"<!-- LISTINGS:START.*?<!-- LISTINGS:END -->", lambda m: block, h, flags=re.S)
