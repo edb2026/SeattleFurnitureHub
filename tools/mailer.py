@@ -6,7 +6,8 @@ in the MAILERLITE_API_KEY secret (never in the repo). Settings are in
 data/mail-settings.json:
 - "send": false -> only checks the key, the group and the sender, sends nothing
 - "send": true  -> mails the group the pieces in feed.xml newer than "last_sent"
-- "group": MailerLite group that the site's signup form adds people to
+- "group": MailerLite group that the site's signup form adds people to (the
+  account is shared with another site, so the group name must be this site's own)
 - "from" / "from_name": a sender address verified in MailerLite
 Writes data/mail-status.json (no subscriber data) so the result can be seen in the repo.
 Flash sales are sent by hand from MailerLite to the same group.

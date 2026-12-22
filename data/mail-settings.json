@@ -1,7 +1,7 @@
 {
  "send": false,
- "group": "Subscribers",
- "from": "",
- "from_name": "Seattle Furniture Hub",
+ "group": "Seattle Furniture Hub",
+ "from": "news@seattlefurniturehub.com",
+ "from_name": "News from Seattle Furniture Hub",
  "last_sent": ""
 }
