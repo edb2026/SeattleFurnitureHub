@@ -193,6 +193,7 @@
   .lb .x{top:14px;right:14px}.lb .p{left:10px}.lb .n{right:10px}
   .lb .c{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-size:13px;color:#ccc}
   #shop{padding-top:28px}
+  #shop .storage{color:var(--text);font-size:20px;font-weight:600;line-height:1.35;margin:0 0 8px}
   /* phones: compact hero so furniture shows on the first screen */
   @media(max-width:640px){
     .hero{padding:14px 0 6px}
@@ -210,6 +211,7 @@
     .hero .ctas .btn:not(.ghost){display:none}
     #shop{padding-top:14px}
     #shop h2{font-size:22px;margin-bottom:4px}
+    #shop .storage{font-size:16px;margin-bottom:4px}
     #shop .sub{font-size:13px;line-height:1.45;margin-bottom:10px}
     .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}
     .filters::-webkit-scrollbar{display:none}
@@ -264,6 +266,7 @@
   <section id="shop">
     <div class="wrap">
       <h2>Available furniture</h2>
+      <p class="storage">All pieces are kept in a warm, heated warehouse</p>
       <p class="sub">New pieces are added often. Tap a photo to see it bigger, and tap <b>Grab on Facebook</b> to see the listing on Facebook Marketplace and message the seller.</p>
       <div id="filters" class="filters" role="toolbar" aria-label="Filter by category"></div>
       <div id="products" class="grid" aria-live="polite">
