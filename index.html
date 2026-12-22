@@ -426,7 +426,7 @@
       b.onclick = () => { active = val; renderFilters(); render(); };
       c.appendChild(b);
     };
-    mk('All','all'); categories.forEach(cat => mk(cat, cat)); mk('Recently sold','__sold');
+    mk('All','all'); mk('Sold','__sold'); categories.forEach(cat => mk(cat, cat));
   }
 
   function message(p){
@@ -439,7 +439,8 @@
 
   function render(){
     const box = document.getElementById('products');
-    let list = active === '__sold' ? products.filter(p => p.sold)
+    /* Sold section: most expensive first, cheapest last */
+    let list = active === '__sold' ? products.filter(p => p.sold).sort((a, b) => priceNum(b) - priceNum(a))
              : products.filter(p => !p.sold && (active === 'all' || p.category === active));
     if (!list.length) {
       box.innerHTML = '<div class="empty">' + (active === '__sold' ? 'No sold pieces to show yet.' : 'New pieces are coming soon. Check back shortly!') + '</div>';
