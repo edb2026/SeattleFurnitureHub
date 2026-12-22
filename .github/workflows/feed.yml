@@ -1,10 +1,14 @@
-# Refreshes feed.xml every morning so pieces added in the product database
-# (shop-admin.html) reach the new-arrivals email too. Commits only when the feed changed.
-name: Refresh new-arrivals feed
+# Every morning: refresh feed.xml (so pieces added in the product database reach it)
+# and, once MailerLite is set up, email subscribers the new pieces (tools/mailer.py).
+# Commits only when something changed.
+name: New-arrivals feed and email
 on:
   schedule:
     - cron: "0 14 * * *"   # 6 AM Seattle time in winter, 7 AM in summer
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [data/mail-settings.json, .github/workflows/feed.yml, tools/mailer.py]
 permissions:
   contents: write
 concurrency:
@@ -19,12 +23,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 tools/feed.py
-      - name: Commit the feed if it changed
+      - name: Email new pieces through MailerLite
+        env:
+          MAILERLITE_API_KEY: ${{ secrets.MAILERLITE_API_KEY }}
+        run: python3 tools/mailer.py
+      - name: Commit if anything changed
         run: |
-          git add feed.xml data/listings.json
-          if git diff --cached --quiet; then echo "No new pieces"; exit 0; fi
+          git add feed.xml data
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh new-arrivals feed"
+          git commit -m "Refresh new-arrivals feed and email status"
           git pull --rebase
           git push

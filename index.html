@@ -182,6 +182,15 @@
   details summary{cursor:pointer;font-weight:700;color:#fff}
   details p{color:var(--muted);margin-top:8px}
 
+  /* email subscription (MailerLite); hidden until the form ids below are filled in */
+  #subscribe .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 18px;text-align:center;max-width:640px;margin:0 auto}
+  #subscribe h2{margin-bottom:6px}
+  #subscribe .sub{margin:0 auto 14px}
+  #subscribe form{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  #subscribe input[type=email]{flex:1 1 220px;max-width:340px;background:#0E0E0E;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:11px 16px;font-size:16px}
+  #subscribe .fine{color:var(--muted);font-size:12px;margin-top:10px}
+  #subscribe .msg{margin-top:10px;font-weight:600}
+
   footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
   footer .cols{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
 
@@ -303,6 +312,40 @@
     </div>
   </section>
 
+  <section id="subscribe" hidden>
+    <div class="wrap">
+      <div class="box">
+        <h2>Get new arrivals &amp; flash sales by email</h2>
+        <p class="sub">Be the first to see fresh pieces and limited-time deals. At most one email a day about new arrivals, plus flash sales.</p>
+        <!-- Fill in the MailerLite account and form ids to switch the form on -->
+        <form id="subForm" data-ml-account="" data-ml-form="" novalidate>
+          <input type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Your email">
+          <button class="btn" type="submit">Subscribe</button>
+        </form>
+        <p class="msg" id="subMsg" role="status" aria-live="polite"></p>
+        <p class="fine">By subscribing you agree to get emails from Seattle Furniture Hub about new arrivals and flash sales. Unsubscribe anytime with one click.</p>
+      </div>
+    </div>
+  </section>
+<script>
+(function(){
+  var f=document.getElementById('subForm'); if(!f) return;
+  var acc=f.dataset.mlAccount, id=f.dataset.mlForm; if(!acc||!id) return;
+  document.getElementById('subscribe').hidden=false;
+  var msg=document.getElementById('subMsg'), btn=f.querySelector('button');
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var email=f.email.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Please enter a valid email.';return;}
+    var d=new FormData(); d.append('fields[email]',email); d.append('ml-submit','1'); d.append('anticsrf','true');
+    btn.disabled=true; msg.textContent='Subscribing…';
+    fetch('https://assets.mailerlite.com/jsonp/'+encodeURIComponent(acc)+'/forms/'+encodeURIComponent(id)+'/subscribe',{method:'POST',body:d})
+      .then(function(r){return r.json();})
+      .then(function(j){ if(j&&j.success){f.hidden=true;msg.textContent='Thanks for subscribing!';} else throw 0; })
+      .catch(function(){btn.disabled=false;msg.textContent='Something went wrong. Please try again.';});
+  });
+})();
+</script>
   <section id="categories">
     <div class="wrap">
       <h2>What we carry</h2>
