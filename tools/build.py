@@ -148,6 +148,7 @@ def item_page(p, items):
   <section class="more"><h2>More furniture for sale in Seattle</h2><div class="mini">{mini}</div></section>
 </main>
 <footer><div class="wrap">{BRAND} · Vintage &amp; like-new furniture · Seattle, Bellevue, Kirkland, Redmond &amp; the Puget Sound area</div></footer>
+<script src="/count.js?v=1" defer></script>
 </body>
 </html>
 """
