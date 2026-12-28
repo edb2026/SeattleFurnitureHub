@@ -31,21 +31,23 @@ a{color:#1877f2}
     var y = d.getUTCFullYear(), w = 1 + Math.round(((d - Date.UTC(y, 0, 4)) / 864e5 - 3 + ((new Date(Date.UTC(y, 0, 4)).getUTCDay() + 6) % 7)) / 7); return y + "-w" + (w < 10 ? "0" : "") + w; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // the free counter allows about 30 requests per 10 seconds, so ask one at a time
-  var q = [], busy = false, done = 0, asked = 0, failed = 0;
+  var q = [], busy = false, done = 0, asked = 0, failed = 0, codes = {};
   function get(key) { asked++; return new Promise(function (res) { q.push([key, res, 0]); pump(); }); }
   function note() { var s = el("ld");
-    if (failed) s.innerHTML = "Счётчик ответил не на все вопросы (" + failed + " из " + asked + "), часть цифр может быть меньше настоящих. <button type=\"button\" onclick=\"location.reload()\">Обновить</button>";
+    if (failed) s.innerHTML = "Счётчик ответил не на все вопросы (" + failed + " из " + asked + "), часть цифр может быть меньше настоящих <span class=\"muted\">(" + Object.keys(codes).map(function (k) { return k + "×" + codes[k]; }).join(", ") + ")</span>. <button type=\"button\" onclick=\"location.reload()\">Обновить</button>";
     else s.textContent = done < asked ? "Загружаю цифры: " + done + " из " + asked + "…" : ""; }
   function pump() { if (busy || !q.length) return; busy = true; var j = q.shift(), settled = false, ctl = window.AbortController ? new AbortController() : null;
     function next(ms) { if (settled) return; settled = true; clearTimeout(timer); setTimeout(function () { busy = false; pump(); }, ms); }
-    function fin(v, bad) { if (settled) return; done++; if (bad) failed++; j[1](v); note(); next(420); }
-    var timer = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} fin(0, true); }, 8000);
+    function fin(v) { if (settled) return; done++; j[1](v); note(); next(450); }
+    function retry(why) { if (settled) return; if (j[2] < 4) { j[2]++; q.unshift(j); next(1500 * j[2]); return; }   // busy or slow: wait and ask again
+      done++; failed++; codes[why] = (codes[why] || 0) + 1; j[1](0); note(); next(450); }
+    var timer = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} retry("t"); }, 10000);
     fetch(GET + j[0], { cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(function (r) {
       if (settled) return;
-      if (r.status === 429 && j[2] < 4) { j[2]++; q.unshift(j); next(2500); return; }
       if (r.status === 404) return fin(0);   // nothing counted yet under this name
-      return r.ok ? r.json().then(function (x) { fin(+(x && x.value) || 0); }) : fin(0, true);
-    }).catch(function () { fin(0, true); }); }
+      if (!r.ok) return retry(r.status);
+      return r.json().then(function (x) { fin(+(x && x.value) || 0); }, function () { retry("j"); });
+    }).catch(function () { retry("n"); }); }
   function rows(list, empty) { list = list.filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
     if (!list.length) return '<p class="muted">' + empty + '</p>';
     var mx = list[0][1]; return list.map(function (r) { return '<div class="row"><span title="' + esc(r[0]) + '">' + esc(r[0]) + '</span><div class="bar" style="width:' + Math.round(r[1] / mx * 40) + '%"></div><em>' + r[1] + '</em></div>'; }).join(""); }
