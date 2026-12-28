@@ -34,7 +34,7 @@ a{color:#1877f2}
   var q = [], busy = false, done = 0, asked = 0, failed = 0, codes = {};
   function get(key) { asked++; return new Promise(function (res) { q.push([key, res, 0]); pump(); }); }
   function note() { var s = el("ld");
-    if (failed) s.innerHTML = "Счётчик ответил не на все вопросы (" + failed + " из " + asked + "), часть цифр может быть меньше настоящих <span class=\"muted\">(" + Object.keys(codes).map(function (k) { return k + "×" + codes[k]; }).join(", ") + ")</span>. <button type=\"button\" onclick=\"location.reload()\">Обновить</button>";
+    if (failed) s.innerHTML = "Счётчик ответил не на все вопросы (" + failed + " из " + asked + "), часть цифр может быть меньше настоящих . <button type=\"button\" onclick=\"location.reload()\">Обновить</button>";
     else s.textContent = done < asked ? "Загружаю цифры: " + done + " из " + asked + "…" : ""; }
   function pump() { if (busy || !q.length) return; busy = true; var j = q.shift(), settled = false, ctl = window.AbortController ? new AbortController() : null;
     function next(ms) { if (settled) return; settled = true; clearTimeout(timer); setTimeout(function () { busy = false; pump(); }, ms); }
@@ -66,7 +66,7 @@ a{color:#1877f2}
     var fb = await get("fb-" + wk);
     var list = []; try { var html = await (await fetch("/", { cache: "no-store" })).text();
       var m = html.match(/<script id="static-listings"[^>]*>([\s\S]*?)<\/script>/); list = JSON.parse(m[1]).filter(function (p) { return /^item\//.test(p.page || ""); }); } catch (e) {}
-    var iv = await Promise.all(list.map(function (p) { return get("i-" + wk + "-" + p.page.split("/")[1]); }));
+    var iv = await Promise.all(list.map(function (p) { return get("i-" + wk + "-" + p.page.split("/")[1].replace(/-seattle$/, "").slice(0, 50)); }));
     el("items").innerHTML = rows(list.map(function (p, k) { return [(p.sold ? "(продано) " : "") + p.name, iv[k]]; }), "На этой неделе страницы вещей пока не открывали.")
       + '<p class="muted" style="margin:8px 0 0">Нажали «Grab on Facebook» на этой неделе: <b>' + fb + '</b></p>';
   }

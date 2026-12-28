@@ -17,7 +17,7 @@
   var d = day(), w = week(d);
   hit("v-" + d);
   try { if (localStorage.getItem("sfh-seen") !== d) { localStorage.setItem("sfh-seen", d); hit("u-" + d); } } catch (e) {}
-  if (p[0] === "item" && /^[a-z0-9-]{1,80}$/.test(p[1] || "")) hit("i-" + w + "-" + p[1]);
+  if (p[0] === "item" && /^[a-z0-9-]{1,80}$/.test(p[1] || "")) hit("i-" + w + "-" + p[1].replace(/-seattle$/, "").slice(0, 50));   // the counter takes names up to 64 letters
   // where the visit came from: once per visit (browser tab session), only the kind of site, never the full address
   function source() {
     var u = ""; try { u = (new URLSearchParams(location.search).get("utm_source") || "").toLowerCase(); } catch (e) {}
