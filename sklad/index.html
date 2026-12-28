@@ -34,7 +34,7 @@ a{color:#1877f2}
   var q = [], busy = false, done = 0, asked = 0, failed = 0, codes = {};
   function get(key) { asked++; return new Promise(function (res) { q.push([key, res, 0]); pump(); }); }
   function note() { var s = el("ld");
-    if (failed) s.innerHTML = "Счётчик ответил не на все вопросы (" + failed + " из " + asked + "), часть цифр может быть меньше настоящих . <button type=\"button\" onclick=\"location.reload()\">Обновить</button>";
+    if (failed) s.innerHTML = "The counter did not answer every request (" + failed + " of " + asked + "), so some numbers may be lower than they really are. <button type=\"button\" onclick=\"location.reload()\">Reload</button>";
     else s.textContent = done < asked ? "Загружаю цифры: " + done + " из " + asked + "…" : ""; }
   function pump() { if (busy || !q.length) return; busy = true; var j = q.shift(), settled = false, ctl = window.AbortController ? new AbortController() : null;
     function next(ms) { if (settled) return; settled = true; clearTimeout(timer); setTimeout(function () { busy = false; pump(); }, ms); }
