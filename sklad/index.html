@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Статистика · Seattle Furniture Hub</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Stats · Seattle Furniture Hub</title>
 <style>
 body{margin:0;background:#f6f3ee;color:#222;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:640px;margin:0 auto;padding:24px 16px 60px}h1{font-size:1.5rem;margin:.2em 0 .6em}h2{font-size:1.1rem;margin:1.6em 0 .6em}
@@ -12,19 +12,19 @@ body{margin:0;background:#f6f3ee;color:#222;font:16px/1.5 system-ui,-apple-syste
 a{color:#1877f2}
 </style></head><body><div class="w">
 <p><a href="/">← Seattle Furniture Hub</a></p>
-<h1>Статистика посещений</h1>
+<h1>Visitor stats</h1>
 <div id="me" class="box"></div>
-<div class="big"><div>Сегодня<b id="t-v">…</b><span class="muted" id="t-u"></span></div><div>За 7 дней<b id="w-v">…</b><span class="muted" id="w-u"></span></div></div>
+<div class="big"><div>Today<b id="t-v">…</b><span class="muted" id="t-u"></span></div><div>Last 7 days<b id="w-v">…</b><span class="muted" id="w-u"></span></div></div>
 <p id="ld" class="muted" style="margin:10px 0 0"></p>
-<h2>По дням</h2><div id="days" class="box"><p class="muted">Загружаю…</p></div>
-<h2>Откуда пришли на этой неделе</h2><div id="srcs" class="box"><p class="muted">Загружаю…</p></div>
-<h2>Какие вещи смотрели на этой неделе</h2><div id="items" class="box"><p class="muted">Загружаю…</p></div>
-<p class="muted">Просмотры: сколько раз открывали страницы сайта. Посетители: сколько разных устройств заходило за день. «Откуда пришли» считается один раз за визит. Неделя с понедельника, время по Сиэтлу. Ваши устройства, отмеченные кнопкой выше, поисковые роботы и автоматические браузеры не считаются. Без cookie и без личных данных посетителей.</p>
+<h2>By day</h2><div id="days" class="box"><p class="muted">Loading…</p></div>
+<h2>Where visitors came from this week</h2><div id="srcs" class="box"><p class="muted">Loading…</p></div>
+<h2>Pieces viewed this week</h2><div id="items" class="box"><p class="muted">Loading…</p></div>
+<p class="muted">Views: how many times pages on the site were opened. Visitors: how many different devices came in a day. “Where visitors came from” is counted once per visit. Weeks start on Monday, Seattle time. Your devices marked with the button above, search engine bots and automated browsers are not counted. No cookies and no personal data about visitors.</p>
 </div>
 <script>
 (function () {
   var GET = "https://abacus.jasoncameron.dev/get/seattlefurniturehub.com/";
-  var SOURCES = [["direct","Напрямую (ввели адрес, закладка, мессенджер)"],["facebook","Facebook"],["instagram","Instagram"],["google","Google"],["bing","Bing"],["chatgpt","ChatGPT"],["perplexity","Perplexity"],["claude","Claude"],["gemini","Gemini"],["copilot","Copilot"],["yahoo","Yahoo"],["duckduckgo","DuckDuckGo"],["yandex","Яндекс"],["craigslist","Craigslist"],["offerup","OfferUp"],["nextdoor","Nextdoor"],["pinterest","Pinterest"],["telegram","Telegram"],["whatsapp","WhatsApp"],["x","X (Twitter)"],["reddit","Reddit"],["youtube","YouTube"],["tiktok","TikTok"],["email","Рассылка (email)"],["other","Другие сайты"]];
+  var SOURCES = [["direct","Direct (typed address, bookmark, messenger)"],["facebook","Facebook"],["instagram","Instagram"],["google","Google"],["bing","Bing"],["chatgpt","ChatGPT"],["perplexity","Perplexity"],["claude","Claude"],["gemini","Gemini"],["copilot","Copilot"],["yahoo","Yahoo"],["duckduckgo","DuckDuckGo"],["yandex","Yandex"],["craigslist","Craigslist"],["offerup","OfferUp"],["nextdoor","Nextdoor"],["pinterest","Pinterest"],["telegram","Telegram"],["whatsapp","WhatsApp"],["x","X (Twitter)"],["reddit","Reddit"],["youtube","YouTube"],["tiktok","TikTok"],["email","Email newsletter"],["other","Other websites"]];
   function el(id) { return document.getElementById(id); }
   function day(off) { return new Date(Date.now() - (off || 0) * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
   function week(ds) { var d = new Date(ds + "T12:00:00Z"), k = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - k + 3);
@@ -35,7 +35,7 @@ a{color:#1877f2}
   function get(key) { asked++; return new Promise(function (res) { q.push([key, res, 0]); pump(); }); }
   function note() { var s = el("ld");
     if (failed) s.innerHTML = "The counter did not answer every request (" + failed + " of " + asked + "), so some numbers may be lower than they really are. <button type=\"button\" onclick=\"location.reload()\">Reload</button>";
-    else s.textContent = done < asked ? "Загружаю цифры: " + done + " из " + asked + "…" : ""; }
+    else s.textContent = done < asked ? "Loading numbers: " + done + " of " + asked + "…" : ""; }
   function pump() { if (busy || !q.length) return; busy = true; var j = q.shift(), settled = false, ctl = window.AbortController ? new AbortController() : null;
     function next(ms) { if (settled) return; settled = true; clearTimeout(timer); setTimeout(function () { busy = false; pump(); }, ms); }
     function fin(v) { if (settled) return; done++; j[1](v); note(); next(450); }
@@ -55,25 +55,25 @@ a{color:#1877f2}
   async function show() {
     var days = [], i; for (i = 0; i < 7; i++) days.push(day(i));
     var v = await Promise.all(days.map(function (d) { return get("v-" + d); })), u = await Promise.all(days.map(function (d) { return get("u-" + d); }));
-    el("t-v").textContent = v[0]; el("t-u").textContent = "посетителей: " + u[0];
-    el("w-v").textContent = sum(v); el("w-u").textContent = "посетителей: " + sum(u);
+    el("t-v").textContent = v[0]; el("t-u").textContent = "visitors: " + u[0];
+    el("w-v").textContent = sum(v); el("w-u").textContent = "visitors: " + sum(u);
     var mx = Math.max.apply(null, v.concat([1]));
-    el("days").innerHTML = days.map(function (d, k) { var dt = new Date(d + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-      return '<div class="row"><span>' + dt + '</span><div class="bar" style="width:' + Math.round(v[k] / mx * 40) + '%"></div><em>' + v[k] + ' просм. · ' + u[k] + ' чел.</em></div>'; }).join("");
+    el("days").innerHTML = days.map(function (d, k) { var dt = new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+      return '<div class="row"><span>' + dt + '</span><div class="bar" style="width:' + Math.round(v[k] / mx * 40) + '%"></div><em>' + v[k] + ' views · ' + u[k] + ' visitors</em></div>'; }).join("");
     var wk = week(days[0]);
     var sv = await Promise.all(SOURCES.map(function (g) { return get("s-" + wk + "-" + g[0]); }));
-    el("srcs").innerHTML = rows(SOURCES.map(function (g, k) { return [g[1], sv[k]]; }), "Пока нет данных на этой неделе.");
+    el("srcs").innerHTML = rows(SOURCES.map(function (g, k) { return [g[1], sv[k]]; }), "No data yet this week.");
     var fb = await get("fb-" + wk);
     var list = []; try { var html = await (await fetch("/", { cache: "no-store" })).text();
       var m = html.match(/<script id="static-listings"[^>]*>([\s\S]*?)<\/script>/); list = JSON.parse(m[1]).filter(function (p) { return /^item\//.test(p.page || ""); }); } catch (e) {}
     var iv = await Promise.all(list.map(function (p) { return get("i-" + wk + "-" + p.page.split("/")[1].replace(/-seattle$/, "").slice(0, 50)); }));
-    el("items").innerHTML = rows(list.map(function (p, k) { return [(p.sold ? "(продано) " : "") + p.name, iv[k]]; }), "На этой неделе страницы вещей пока не открывали.")
-      + '<p class="muted" style="margin:8px 0 0">Нажали «Grab on Facebook» на этой неделе: <b>' + fb + '</b></p>';
+    el("items").innerHTML = rows(list.map(function (p, k) { return [(p.sold ? "(sold) " : "") + p.name, iv[k]]; }), "No piece pages opened yet this week.")
+      + '<p class="muted" style="margin:8px 0 0">“Grab on Facebook” taps this week: <b>' + fb + '</b></p>';
   }
   function meBox() {   // this device in or out of the stats; ?ignore=1 and ?count=1 do the same from a link
     var off = false; try { off = localStorage.getItem("sfh-nocount") === "1"; } catch (e) {}
-    el("me").innerHTML = off ? '<p><b>✓ Это устройство не считается в статистике.</b></p><p><button id="metog" type="button">Снова считать это устройство</button></p>'
-      : '<p><b>Это устройство пока считается.</b> Если это ваш телефон или компьютер, нажмите кнопку, и ваши заходы перестанут попадать в цифры. Сделайте это на каждом своём устройстве и в каждом браузере.</p><p><button id="metog" type="button">Не считать это устройство</button></p>';
+    el("me").innerHTML = off ? '<p><b>✓ This device is not counted in the stats.</b></p><p><button id="metog" type="button">Count this device again</button></p>'
+      : '<p><b>This device is being counted.</b> If this is your own phone or computer, tap the button and your visits will stop showing up in the numbers. Do this on each of your devices and in each browser.</p><p><button id="metog" type="button">Don’t count this device</button></p>';
     el("metog").onclick = function () { try { if (off) localStorage.removeItem("sfh-nocount"); else localStorage.setItem("sfh-nocount", "1"); } catch (e) {} meBox(); };
   }
   try { var sp = new URLSearchParams(location.search); if (sp.get("ignore") === "1") localStorage.setItem("sfh-nocount", "1"); if (sp.get("count") === "1") localStorage.removeItem("sfh-nocount"); } catch (e) {}
