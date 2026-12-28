@@ -167,7 +167,7 @@ def card(p):
             f'<div class="row"><span class="price">{money(p["price"])}</span></div>'
             f'{btn}</div></article>')
 
-ROBOTS = """# Seattle Furniture Hub: open to every search engine and AI search assistant.
+ROBOTS = """# Seattle Furniture Hub: open to search engines and AI search assistants (not Yandex).
 User-agent: *
 Allow: /
 Disallow: /sklad/
@@ -220,9 +220,12 @@ User-agent: Applebot
 Allow: /
 Disallow: /sklad/
 
+# Yandex is not wanted: all Yandex robots are kept out of the whole site.
+User-agent: Yandex
+Disallow: /
+
 User-agent: YandexBot
-Allow: /
-Disallow: /sklad/
+Disallow: /
 
 User-agent: DuckDuckBot
 Allow: /
