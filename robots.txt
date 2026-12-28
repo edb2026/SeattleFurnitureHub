@@ -1,4 +1,62 @@
+# Seattle Furniture Hub: open to every search engine and AI search assistant.
 User-agent: *
 Allow: /
+Disallow: /sklad/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /sklad/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /sklad/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /sklad/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /sklad/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /sklad/
+
+User-agent: Applebot
+Allow: /
+Disallow: /sklad/
+
+User-agent: YandexBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /sklad/
 
 Sitemap: https://seattlefurniturehub.com/sitemap.xml

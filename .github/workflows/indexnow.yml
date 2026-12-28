@@ -1,0 +1,36 @@
+name: IndexNow ping
+
+# Tells Bing, Yandex, Seznam, Naver and the other IndexNow search engines about every page in sitemap.xml
+# whenever the sitemap changes (new pieces, sold pieces, new prices). Google reads sitemap.xml on its own.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [sitemap.xml, llms.txt, .github/workflows/indexnow.yml]
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the site to publish
+        run: sleep 90
+      - name: Ping IndexNow
+        env:
+          KEY: 98e006bdb7a6e27703856374af61f283
+        run: |
+          curl -s -o /dev/null -w "key file %{http_code}\n" "https://seattlefurniturehub.com/$KEY.txt"
+          python - <<'PY'
+          import json, os, re, urllib.request, urllib.error
+          key = os.environ["KEY"]
+          urls = re.findall(r"<loc>([^<]+)</loc>", open("sitemap.xml", encoding="utf-8").read())
+          urls.append("https://seattlefurniturehub.com/llms.txt")
+          body = json.dumps({"host": "seattlefurniturehub.com", "key": key,
+                             "keyLocation": f"https://seattlefurniturehub.com/{key}.txt", "urlList": urls}).encode()
+          for ep in ["https://api.indexnow.org/indexnow", "https://www.bing.com/indexnow", "https://yandex.com/indexnow"]:
+              req = urllib.request.Request(ep, data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+              try:
+                  r = urllib.request.urlopen(req, timeout=30); print(ep, r.status, len(urls), "urls")
+              except urllib.error.HTTPError as ex:
+                  print(ep, ex.code, ex.read()[:300])
+          PY

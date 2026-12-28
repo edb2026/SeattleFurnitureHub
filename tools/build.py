@@ -9,6 +9,9 @@ Run from the repo root:  python3 tools/build.py
 - writes item/<slug>/index.html (one SEO page per listing)
 - puts static, crawlable product cards + JSON into index.html
 - rewrites sitemap.xml (pages + images)
+- rewrites robots.txt (open to all search engines and AI search bots; the hidden stats page stays out)
+- rewrites llms.txt (a plain summary of the store and the pieces for sale, for AI answer engines)
+- sets the home page's share picture (og:image) to the first piece for sale
 - rewrites feed.xml, the new-arrivals feed for the email service (tools/feed.py)
 """
 import html, json, os, re, datetime
@@ -164,6 +167,92 @@ def card(p):
             f'<div class="row"><span class="price">{money(p["price"])}</span></div>'
             f'{btn}</div></article>')
 
+ROBOTS = """# Seattle Furniture Hub: open to every search engine and AI search assistant.
+User-agent: *
+Allow: /
+Disallow: /sklad/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /sklad/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /sklad/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /sklad/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /sklad/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /sklad/
+
+User-agent: Applebot
+Allow: /
+Disallow: /sklad/
+
+User-agent: YandexBot
+Allow: /
+Disallow: /sklad/
+
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /sklad/
+
+Sitemap: https://seattlefurniturehub.com/sitemap.xml
+"""
+
+def write_llms(items):
+    """llms.txt: what the store is and what is for sale right now, in plain text with links."""
+    avail = [p for p in items if not p.get("sold")]
+    by_cat = {}
+    for p in avail:
+        by_cat.setdefault(CAT_LABEL.get(p.get("category", "furniture"), "Furniture"), []).append(p)
+    out = [f"# {BRAND}", "",
+           "> Curated vintage and like-new furniture sold locally in the Seattle area. Pickup in Lynnwood, WA; "
+           "delivery across the Seattle area (free if close, extra charge if far). Every piece links to its "
+           "Facebook Marketplace listing, where buyers message the seller and arrange pickup or delivery. "
+           "Seller rating 4.9 out of 5 on Facebook Marketplace, more than 1,000 pieces sold.", "",
+           "## Store", f"- [All furniture for sale]({SITE}): dining sets, beds, chairs, rugs, cabinets and decor, most expensive first",
+           f"- Areas served: Seattle, Bellevue, Kirkland, Redmond, Shoreline, Lynnwood, Bothell, Renton, Burien, Issaquah, Everett, Tacoma", ""]
+    for cat in sorted(by_cat):
+        out.append(f"## {cat}")
+        for p in by_cat[cat]:
+            was = f", was {money(p['was'])}" if p.get("was") and price_num({"price": p["was"]}) > price_num(p) else ""
+            out.append(f"- [{p['name']}]({SITE}item/{p['slug']}/): {money(p['price'])}{was}, {cond(p)[0].lower()}")
+        out.append("")
+    out.append(f"Prices in US dollars. Updated {TODAY}.")
+    open(os.path.join(ROOT, "llms.txt"), "w").write("\n".join(out) + "\n")
+
 def main():
     items = by_price(load())
     for p in items:
@@ -191,6 +280,17 @@ def main():
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "\n".join(urls) + "\n</urlset>\n")
+    open(os.path.join(ROOT, "robots.txt"), "w").write(ROBOTS)
+    write_llms(items)
+    # home page share picture: the first piece for sale
+    first = next((p for p in items if not p.get("sold")), None)
+    if first:
+        h = open(ip).read()
+        tag = f'<meta property="og:image" content="{SITE}{e(first["photos"][0])}">'
+        h, n = re.subn(r'<meta property="og:image" content="[^"]*">', lambda m: tag, h, count=1)
+        if not n:
+            h = h.replace('<meta name="twitter:card"', tag + '\n<meta name="twitter:card"', 1)
+        open(ip, "w").write(h)
     print(f"built {len(items)} listings")
     # RSS feed for the new-arrivals email (also stamps new listings with an "added" time)
     import feed
