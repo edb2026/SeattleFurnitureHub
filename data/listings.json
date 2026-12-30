@@ -407,5 +407,49 @@
   ],
   "was": 280,
   "added": "2026-12-21T04:50:37Z"
+ },
+ {
+  "id": "1217314250640510",
+  "name": "Square Wood and Metal Tray Top End Table",
+  "price": 55,
+  "category": "furniture",
+  "kind": "Tables",
+  "condition": "good",
+  "desc": "Modern end table has a solid wood tray-style top with a natural brown grain finish. The base is a black powder-coated metal frame with a minimalist square silhouette. The top surface features a recessed design with raised edges. Delivery is available Estimated (WxDxH): 19 x 19 x 25 in",
+  "photos": [
+   "img/items/1217314250640510.jpg",
+   "img/items/1217314250640510-2.jpg",
+   "img/items/1217314250640510-3.jpg"
+  ],
+  "dims": "W×D×H 19 x 19 x 25 in",
+  "added": "2026-12-30T20:10:04Z"
+ },
+ {
+  "id": "2597327650794966",
+  "name": "Beautiful Faux Leather Handbag",
+  "price": 125,
+  "category": "decor",
+  "kind": "Art & decor",
+  "condition": "new",
+  "desc": "Beautiful brand-new, high-quality faux leather handbag. Features an elegant taupe color, gold-tone hardware, contrast stitching, and a comfortable shoulder strap. Two interior compartments keep your essentials organized. Stylish, sophisticated, and perfect for everyday wear or special occasions. Delivery is available for additional fee",
+  "photos": [
+   "img/items/2597327650794966.jpg",
+   "img/items/2597327650794966-2.jpg",
+   "img/items/2597327650794966-3.jpg"
+  ],
+  "added": "2026-12-30T20:10:04Z"
+ },
+ {
+  "id": "2240954700633609",
+  "name": "Rustic Weathered Wood 5-Drawer Nightstand",
+  "price": 137,
+  "category": "beds",
+  "kind": "Bedroom",
+  "condition": "good",
+  "desc": "Rustic wood nightstand has a weathered gray and brown finish. This piece is constructed from solid wood and veneers with five drawers. The top drawer features two bronze-tone bail pulls, while the four smaller lower drawers have matching round knobs. It has a tiered top edge and a decorative bracket base. Delivery is available for additional fee",
+  "photos": [
+   "img/items/2240954700633609.jpg"
+  ],
+  "added": "2026-12-30T20:10:04Z"
  }
 ]
